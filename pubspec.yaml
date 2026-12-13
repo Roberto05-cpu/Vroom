@@ -1,0 +1,59 @@
+name: mobilo
+description: Mobilo - marketplace de location de vehicules (prototype 100 % local, Cameroun).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.8.1
+
+  # Base locale : SQLite natif (Android) + sqlite3.wasm (Web)
+  drift: ^2.26.0
+  drift_flutter: ^0.2.7
+
+  # Carte OpenStreetMap (aucune cle API)
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  image_picker: ^1.1.2
+  pdf: ^3.11.1
+  printing: ^5.13.4
+  qr_flutter: ^4.1.0
+  fl_chart: ^0.69.2
+  table_calendar: ^3.1.3
+  crypto: ^3.0.6
+  shared_preferences: ^2.3.3
+  path_provider: ^2.1.5
+
+  # KYC on-device (Android/iOS uniquement, ignoré sur le Web)
+  google_mlkit_text_recognition: ^0.15.0
+  google_mlkit_face_detection: ^0.13.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.13
+  drift_dev: ^2.26.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+          weight: 400
+        - asset: assets/fonts/Inter.ttf
+          weight: 500
+        - asset: assets/fonts/Inter.ttf
+          weight: 600
+        - asset: assets/fonts/Inter.ttf
+          weight: 700

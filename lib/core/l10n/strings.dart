@@ -1,0 +1,76 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers.dart';
+
+const _fr = {
+  'nav.vehicles': 'Véhicules',
+  'nav.rain': 'Route des Pluies',
+  'nav.drivers': 'Chauffeur+',
+  'nav.checkpoints': 'Checkpoints',
+  'nav.bookings': 'Mes locations',
+  'nav.owner': 'Espace loueur',
+  'nav.admin': 'Administration',
+  'hero.title': 'Louez. Roulez.\nEn confiance.',
+  'hero.sub': 'La marketplace de location de véhicules du Cameroun. Score de confiance, caution flexible, états des lieux guidés.',
+  'hero.cta': 'Voir les véhicules',
+  'rail.caption': 'NOUVELLE COLLECTION · DOUALA & YAOUNDÉ',
+  'rail.title': 'Le Rail',
+  'trip.title': 'Choisissez votre trajet.',
+  'trip.sub': 'Cinq usages, un véhicule pour chacun. Touchez le point pour voir ce qui est disponible.',
+  'trip.panel': 'DANS CE TRAJET',
+  'book': 'Réserver',
+  'duration': 'DURÉE (JOURS)',
+  'start': 'DÉPART',
+  'details': 'Voir tous les détails',
+  'perday': '/jour',
+  'close': 'Fermer',
+  'login.title': 'Qui êtes-vous ?',
+  'login.sub': 'Prototype local : choisissez un profil de démonstration ou créez-en un.',
+  'logout': 'Se déconnecter',
+  'search': 'Rechercher une marque, un modèle, une ville',
+  'filters.rain': 'Prêt pour la saison des pluies',
+  'filters.driver': 'Chauffeur disponible',
+  'empty': 'Aucun véhicule ne correspond.',
+  'score': 'Vroom Score',
+  'kyc': 'Vérification KYC',
+  'notifications': 'Notifications',
+};
+
+const _en = {
+  'nav.vehicles': 'Vehicles',
+  'nav.rain': 'Rainy Roads',
+  'nav.drivers': 'Driver+',
+  'nav.checkpoints': 'Checkpoints',
+  'nav.bookings': 'My rentals',
+  'nav.owner': 'Owner space',
+  'nav.admin': 'Administration',
+  'hero.title': 'Rent. Drive.\nWith trust.',
+  'hero.sub': "Cameroon's vehicle rental marketplace. Trust score, flexible deposit, guided inspections.",
+  'hero.cta': 'Browse vehicles',
+  'rail.caption': 'NEW COLLECTION · DOUALA & YAOUNDÉ',
+  'rail.title': 'The Rail',
+  'trip.title': 'Pick your trip.',
+  'trip.sub': 'Five uses, one vehicle for each. Tap the dot to see what is available.',
+  'trip.panel': 'IN THIS TRIP',
+  'book': 'Book now',
+  'duration': 'DURATION (DAYS)',
+  'start': 'START',
+  'details': 'View full details',
+  'perday': '/day',
+  'close': 'Close',
+  'login.title': 'Who are you?',
+  'login.sub': 'Local prototype: pick a demo profile or create one.',
+  'logout': 'Sign out',
+  'search': 'Search a brand, a model, a city',
+  'filters.rain': 'Rainy-season ready',
+  'filters.driver': 'Driver available',
+  'empty': 'No vehicle matches.',
+  'score': 'Vroom Score',
+  'kyc': 'KYC verification',
+  'notifications': 'Notifications',
+};
+
+String trOf(String lang, String key) => (lang == 'en' ? _en : _fr)[key] ?? _fr[key] ?? key;
+
+extension TrRef on WidgetRef {
+  String tr(String key) => trOf(watch(localeProvider), key);
+}

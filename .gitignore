@@ -1,0 +1,17 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.g.dart
+
+# IDE
+.idea/
+*.iml
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Operating system
+.DS_Store
+Thumbs.db
