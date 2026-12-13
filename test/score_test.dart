@@ -16,5 +16,7 @@ void main() {
     expect(PaymentRepository.normalizePhone('655 12 34 56'), '655123456');
     expect(PaymentRepository.normalizePhone('+237655123456'), '655123456');
     expect(PaymentRepository.normalizePhone('12345'), isNull);
+    expect(normalizeCameroonPhone('+237 655-123-456'), '655123456');
+    expect(normalizeCameroonPhone('237123456789'), isNull);
   });
 }

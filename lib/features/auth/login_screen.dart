@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/floating_vehicle.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/db/app_database.dart';
+import '../../data/repositories/repositories.dart';
 import '../../providers.dart';
 
 class LoginScreen extends ConsumerWidget {
@@ -75,42 +76,86 @@ class LoginScreen extends ConsumerWidget {
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final name = TextEditingController();
     final phone = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     String role = 'client';
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: C.bg,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Nouveau profil', style: T.h2),
-            const SizedBox(height: 16),
-            TextField(controller: name, decoration: dec('Nom complet')),
-            const SizedBox(height: 12),
-            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: dec('Téléphone', hint: '6XXXXXXXX')),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, children: [
-              for (final r in const ['client', 'owner'])
-                ChoiceChip(
-                  label: Text(_roleLabel[r]!),
-                  selected: role == r,
-                  onSelected: (_) => setS(() => role = r),
-                ),
-            ]),
-            const SizedBox(height: 20),
-            PillButton(
-              label: 'Créer et continuer',
-              onPressed: () async {
-                if (name.text.trim().isEmpty) return;
-                final id = await ref.read(profileRepoProvider).create(name: name.text.trim(), phone: phone.text.trim(), role: role);
-                ref.read(sessionProvider.notifier).login(id);
-                if (ctx.mounted) Navigator.pop(ctx);
-              },
+    var isCreating = false;
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: C.bg,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setS) => SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
+              child: Form(
+                key: formKey,
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Nouveau profil', style: T.h2),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: name,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: dec('Nom complet'),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Indiquez votre nom complet.'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: phone,
+                    keyboardType: TextInputType.phone,
+                    decoration: dec('Téléphone', hint: '6XXXXXXXX ou +237 6XXXXXXXX'),
+                    validator: (value) => normalizeCameroonPhone(value ?? '') == null
+                        ? 'Entrez un numéro camerounais valide (9 chiffres, commençant par 6).'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 8, children: [
+                    for (final r in const ['client', 'owner'])
+                      ChoiceChip(
+                        label: Text(_roleLabel[r]!),
+                        selected: role == r,
+                        onSelected: isCreating ? null : (_) => setS(() => role = r),
+                      ),
+                  ]),
+                  const SizedBox(height: 20),
+                  PillButton(
+                    label: 'Créer et continuer',
+                    loading: isCreating,
+                    onPressed: isCreating
+                        ? null
+                        : () async {
+                            if (!(formKey.currentState?.validate() ?? false)) return;
+                            setS(() => isCreating = true);
+                            try {
+                              final id = await ref.read(profileRepoProvider).create(
+                                    name: name.text.trim(),
+                                    phone: phone.text.trim(),
+                                    role: role,
+                                  );
+                              if (!ctx.mounted || !context.mounted) return;
+                              ref.read(sessionProvider.notifier).login(id);
+                              Navigator.pop(ctx);
+                            } catch (error, stackTrace) {
+                              debugPrint('Profile creation failed: $error\n$stackTrace');
+                              if (!ctx.mounted || !context.mounted) return;
+                              setS(() => isCreating = false);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('La création du profil a échoué. Réessayez.')),
+                              );
+                            }
+                          },
+                  ),
+                ]),
+              ),
             ),
-          ]),
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      name.dispose();
+      phone.dispose();
+    }
   }
 }

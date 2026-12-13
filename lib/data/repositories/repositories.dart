@@ -28,6 +28,12 @@ Future<void> pushNotif(AppDatabase db, int profileId, String title, String body)
       ));
 }
 
+String? normalizeCameroonPhone(String raw) {
+  var digits = raw.replaceAll(RegExp(r'[\s+\-]'), '');
+  if (digits.startsWith('237')) digits = digits.substring(3);
+  return RegExp(r'^6\d{8}$').hasMatch(digits) ? digits : null;
+}
+
 // ───────────────────────── Score ─────────────────────────
 
 class ScoreItem {
@@ -145,14 +151,27 @@ class ProfileRepository {
       (db.select(db.profiles)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   Future<int> create({required String name, required String phone, String email = '', String role = 'client'}) async {
-    final id = await db.into(db.profiles).insert(ProfilesCompanion.insert(
-          fullName: name,
-          phone: Value(phone),
-          email: Value(email),
-          role: Value(role),
-        ));
-    await logAudit(db, actorId: id, action: 'profile.create', entity: 'profile', entityId: id);
-    return id;
+    final normalizedName = name.trim();
+    if (normalizedName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'Le nom complet est obligatoire.');
+    }
+    final normalizedPhone = normalizeCameroonPhone(phone);
+    if (normalizedPhone == null) {
+      throw ArgumentError.value(phone, 'phone', 'Numéro camerounais invalide.');
+    }
+    if (role != 'client' && role != 'owner') {
+      throw ArgumentError.value(role, 'role', 'Rôle de profil invalide.');
+    }
+    return db.transaction(() async {
+      final id = await db.into(db.profiles).insert(ProfilesCompanion.insert(
+            fullName: normalizedName,
+            phone: Value(normalizedPhone),
+            email: Value(email),
+            role: Value(role),
+          ));
+      await logAudit(db, actorId: id, action: 'profile.create', entity: 'profile', entityId: id);
+      return id;
+    });
   }
 
   Future<void> submitKyc(int id, Uint8List cni, Uint8List license, Uint8List selfie, {String report = ''}) async {
@@ -315,11 +334,7 @@ class PaymentRepository {
         ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
       .watch();
 
-  static String? normalizePhone(String raw) {
-    var d = raw.replaceAll(RegExp(r'[\s+\-]'), '');
-    if (d.startsWith('237')) d = d.substring(3);
-    return RegExp(r'^6\d{8}$').hasMatch(d) ? d : null;
-  }
+  static String? normalizePhone(String raw) => normalizeCameroonPhone(raw);
 
   Future<void> _record(int bookingId, String type, int amount, bool ok, String provider, String ref, String phone) async {
     await db.into(db.payments).insert(PaymentsCompanion.insert(
